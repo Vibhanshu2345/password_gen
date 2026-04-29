@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+model User{
+  id  String @id @default(uuid()) 
+  name String 
+  email String @unique  
+  password String 
+  createdAt DateTime @default(now())
+  role String? @default("user")
+  otp String? 
+  verifyCodeExpiry DateTime?
+  isVerified Boolean @default(false)
+  passwords Passwordmodel[] @relation("UserToPassword")
+}
+
+enum passwordstatus {
+  weak 
+  strong
+  medium  
+
+}
+
+
+model Passwordmodel{
+  id String @id @default(uuid())
+  website String
+  length Int  
+  password String
+  status passwordstatus @default(weak)
+
+  bcryptpass String
+  argon2pass String 
+  cryptojspass String
+  entropy Float @default(0)
+
+  lowercasecount Int
+  uppercasecount Int 
+  numberscount Int 
+  symbolscount Int
+  specialCharscount Int
+
+  iSPasswordSave Boolean @default(false)
+  isupdatepassword Boolean @default(false)
+
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId String
+  userid User @relation(fields: [userId], references: [id], name: "UserToPassword")
+
+}
